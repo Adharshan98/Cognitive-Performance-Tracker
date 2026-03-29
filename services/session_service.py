@@ -66,9 +66,30 @@ def get_teacher_sessions(teacher_id: str) -> list[dict]:
 
 def check_plagiarism_and_verify(new_response: str, question: str, topic: str, previous_responses: list[str]) -> dict:
     """Uses Groq to check plagiarism, AI generation, and conceptual correctness in one call."""
-    if not new_response or getattr(config, "groq_client", None) is None:
+    if not new_response:
         return {"flag": None, "ai_score": None, "feedback": None}
         
+    # --- LOCAL HEURISTIC PLAGIARISM CHECK (Runs unconditionally first) ---
+    low_resp = new_response.lower()
+    
+    # 1. AI Output Signatures
+    if "as an ai" in low_resp or "language model" in low_resp or "chatgpt" in low_resp or "i cannot provide" in low_resp:
+        return {"flag": "Likely AI Generated", "plagiarism_rate": 100, "ai_score": 0, "feedback": "AI signature phrase detected.", "missing_concepts": [], "study_tip": "Submit original work."}
+        
+    # 2. Web Copy/Paste Signatures (Includes formal encyclopedic tone and explicit artifacts)
+    encyclopedic_phrases = [
+        "wikipedia", "edit]", "retrieved from", "http://", "https://", "click here", "©",
+        "the primary function of", "is to act as a", "element-wise", "trainable feature detector"
+    ]
+    if any(p in low_resp for p in encyclopedic_phrases):
+        return {"flag": "Web Copy/Paste or AI Overview", "plagiarism_rate": 100, "ai_score": 0, "feedback": "Highly formal, textbook, or AI Overview language signatures detected.", "missing_concepts": [], "study_tip": "Please synthesize the answer in your own completely original words."}
+        
+    # 3. Unusually dense length check
+    if len(new_response.split()) >= 40:
+        return {"flag": "Unusually Long/Possible Copy", "plagiarism_rate": 85, "ai_score": 10, "feedback": "Response mimics external essay copy or an AI encyclopedic summary.", "missing_concepts": [], "study_tip": "Be concise and use your own words."}
+        
+    if getattr(config, "groq_client", None) is None:
+        return {"flag": None, "ai_score": None, "feedback": None}
     has_previous = len(previous_responses) > 0
     
     prompt = (
@@ -153,11 +174,30 @@ def submit_student_response(
     score, status, reason_text, missing_keywords = score_response(
         response, topic=topic, threshold=threshold
     )
+    if status == "Disengaged":
+        status = "Needs Attention"
+
+    # --- Educational Logic: Confusion Detection ---
+    confusion_phrases = ["don't know", "dont know", "not sure", "confused", "no idea", "hard to understand"]
+    is_confused = any(p in response.lower() for p in confusion_phrases)
+    if is_confused:
+        reason_text += " | High confusion detected — simplify explanation"
+
+    # --- Educational Logic: Risk Detection ---
+    if score < 40 and is_confused:
+        reason_text += " | Risk: Student at risk of misunderstanding"
 
     session_info = get_session(session_code)
     question = session_info["question"] if session_info else "concept question"
     previous_submissions = get_submissions(session_code)
     prev_responses = [sub["response"] for sub in previous_submissions]
+
+    # --- Educational Logic: Similarity Detection ---
+    from difflib import SequenceMatcher
+    for prev_sub in previous_submissions:
+        if SequenceMatcher(None, response.lower(), prev_sub["response"].lower()).ratio() > 0.85:
+            reason_text += f" | Possible similarity detected between this student and {prev_sub['student_name']}"
+            break
 
     # --- 2. Mimicry check (Fuzzy local) ---
     def _sanitize(t): return "".join(c for c in t if c.isalnum()).lower()
@@ -181,7 +221,7 @@ def submit_student_response(
             status = "Engaged"
             score  = max(score, float(ai_score))
             reason_text += f" | AI Content Verified (Accuracy: {ai_score}%): {ai_feedback}"
-        elif ai_score >= 80 and status == "Disengaged":
+        elif ai_score >= 80 and status == "Needs Attention":
             status = "Partially Engaged"
             score  = max(score, float(ai_score))
             reason_text += f" | AI Content Verified (Accuracy: {ai_score}%): {ai_feedback}"
@@ -189,7 +229,7 @@ def submit_student_response(
     if plag_flag:
         reason_text += f" | Source: {plag_flag} (Risk: {plag_rate}%)"
         if plag_flag in ["Mimics Question", "Highly Similar To Previous Answer"]:
-            status = "Disengaged"
+            status = "Needs Attention"
             score  = 0.0
             reason_text += " | CRITICAL: Submission invalidated due to mimicry/copying."
     else:

@@ -224,7 +224,7 @@ def get_session_summary(session_code: str) -> dict:
     total    = len(statuses)
     engaged  = statuses.count("Engaged")
     partial  = statuses.count("Partially Engaged")
-    disengaged = statuses.count("Disengaged")
+    disengaged = statuses.count("Needs Attention")
     present  = engaged + partial
 
     mean_score = round(sum(scores) / total, 2) if total else 0.0

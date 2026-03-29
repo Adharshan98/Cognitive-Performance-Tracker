@@ -37,49 +37,174 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.session-code {
-    font-size: 3rem;
-    font-weight: 900;
-    letter-spacing: 0.4rem;
-    color: #1f77b4;
-    text-align: center;
-    padding: 1rem;
-    background: #e8f4fd;
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap');
+
+/* Base Theme & Font */
+html, body, [class*="css"], .stApp {
+    font-family: 'Outfit', sans-serif !important;
+    background: #05050f;
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(68, 14, 150, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+    background-attachment: fixed;
+    color: #e0e6ed;
+}
+
+/* Hide Streamlit Junk */
+header {visibility: hidden;}
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+
+/* Custom Glassmorphism Containers */
+[data-testid="stSidebar"] {
+    background: rgba(10, 10, 22, 0.6) !important;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+}
+div.stButton > button {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    color: white !important;
+    font-weight: 700 !important;
+    border: none !important;
     border-radius: 12px;
-    border: 2px dashed #1f77b4;
+    padding: 0.6rem 2rem;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 15px rgba(37, 117, 252, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+div.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 117, 252, 0.5);
+    background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+}
+
+/* Inputs & Textareas */
+input, textarea, .stTextInput > div > div > input, .stTextArea > div > div > textarea {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: #fff !important;
+    border-radius: 10px !important;
+    transition: all 0.3s ease !important;
+}
+input:focus, textarea:focus, .stTextInput > div > div > input:focus {
+    border-color: #00d4ff !important;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3) !important;
+}
+
+/* Metrics Dashboard Cards */
+[data-testid="metric-container"] {
+    background: rgba(20, 20, 35, 0.6);
+    border: 1px solid rgba(100, 100, 255, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+[data-testid="metric-container"]:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(100, 100, 255, 0.2);
+}
+[data-testid="stMetricValue"] {
+    font-size: 2.5rem !important;
+    font-weight: 900 !important;
+    background: -webkit-linear-gradient(45deg, #00d4ff, #8a2be2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+[data-testid="stMetricLabel"] {
+    color: #a0aabf !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/* Dataframe & Tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.stDataFrame th, .stDataFrame td {
+    background-color: transparent !important;
+    color: #d1d5db !important;
+}
+
+/* Expander styling */
+.streamlit-expanderHeader {
+    background: rgba(30, 30, 50, 0.5) !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.05) !important;
+    font-weight: 600 !important;
+    transition: background 0.2s;
+}
+.streamlit-expanderHeader:hover {
+    background: rgba(50, 50, 80, 0.5) !important;
+}
+
+/* Session Code */
+.session-code {
+    font-size: 4rem;
+    font-weight: 900;
+    letter-spacing: 0.5rem;
+    text-align: center;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.05), 0 10px 30px rgba(0,0,0,0.5);
+    background: -webkit-linear-gradient(-45deg, #00d4ff, #8a2be2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Alerts and Indicators */
+.gap-alert, .gap-critical, .plagiarism-alert {
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-weight: 500;
 }
 .gap-alert {
-    background: #fff3cd;
-    border-left: 4px solid #ffc107;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    margin-bottom: 0.4rem;
-    font-size: 0.9rem;
+    background: rgba(243, 156, 18, 0.1) !important;
+    border-left: 4px solid #f39c12 !important;
 }
 .gap-critical {
-    background: #f8d7da;
-    border-left: 4px solid #dc3545;
-}
-.metric-card {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 0.5rem;
-    text-align: center;
+    background: rgba(231, 76, 60, 0.1) !important;
+    border-left: 4px solid #e74c3c !important;
+    animation: plspulse 2s infinite;
 }
 .plagiarism-alert {
-    background: #f8d7da;
-    border-left: 8px solid #dc3545;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
-    color: #721c24;
-    font-weight: bold;
-    animation: glow 2s infinite alternate;
+    background: rgba(220, 53, 69, 0.15) !important;
+    border-left: 6px solid #dc3545 !important;
+    animation: redglow 2s infinite alternate;
 }
-@keyframes glow {
-    from { box-shadow: 0 0 5px #f8d7da; }
-    to { box-shadow: 0 0 20px #dc3545; }
+
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
 }
+@keyframes plspulse {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+}
+@keyframes redglow {
+    from { box-shadow: 0 0 10px rgba(220,53,69,0.2); }
+    to { box-shadow: 0 0 30px rgba(220,53,69,0.5); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #05050f; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
 </style>
 """, unsafe_allow_html=True)
 
@@ -102,35 +227,25 @@ def _sidebar_header() -> None:
 
 # ── Chart helpers ─────────────────────────────────────────────────────────────
 
-def _bar_chart_understanding(subs: list[dict], threshold: int) -> None:
-    """Bar chart: student name vs Understanding % — colour coded by status."""
+def _bar_chart_engagement(summary: dict) -> None:
+    """Bar chart: Engagement distribution (count per status)."""
     import plotly.graph_objects as go
 
-    colour_map = {
-        "Engaged":           "#2ecc71",
-        "Partially Engaged": "#f39c12",
-        "Disengaged":        "#e74c3c",
-    }
-    names   = [s["student_name"] for s in subs]
-    scores  = [s["score"]        for s in subs]
-    colours = [colour_map.get(s["status"], "#95a5a6") for s in subs]
+    labels = ["Engaged", "Partially Engaged", "Needs Attention"]
+    values = [summary["engaged"], summary["partial"], summary["disengaged"]]
+    colours = ["#2ecc71", "#f39c12", "#e74c3c"]
 
     fig = go.Figure(go.Bar(
-        x=names, y=scores,
+        x=labels, y=values,
         marker_color=colours,
-        text=[f"{sc:.1f}%" for sc in scores],
-        textposition="outside",
+        text=[str(v) for v in values],
+        textposition="auto",
     ))
-    fig.add_hline(y=threshold, line_dash="dash", line_color="#1f77b4",
-                  annotation_text=f"Engaged threshold ({threshold}%)")
-    fig.add_hline(y=config.PARTIAL_THRESHOLD, line_dash="dot", line_color="#f39c12",
-                  annotation_text=f"Partial threshold ({config.PARTIAL_THRESHOLD}%)")
     fig.update_layout(
-        title="Student Understanding Scores",
-        xaxis_title="Student",
-        yaxis_title="Understanding (%)",
-        yaxis_range=[0, 110],
-        height=350,
+        title="Engagement Distribution",
+        xaxis_title="Engagement Level",
+        yaxis_title="Number of Students",
+        height=320,
         margin=dict(t=50, b=30),
         showlegend=False,
     )
@@ -138,10 +253,10 @@ def _bar_chart_understanding(subs: list[dict], threshold: int) -> None:
 
 
 def _pie_chart_engagement(summary: dict) -> None:
-    """Pie chart: Engaged / Partially Engaged / Disengaged distribution."""
+    """Pie chart: Engaged / Partially Engaged / Needs Attention distribution."""
     import plotly.graph_objects as go
 
-    labels = ["Engaged", "Partially Engaged", "Disengaged"]
+    labels = ["Engaged", "Partially Engaged", "Needs Attention"]
     values = [summary["engaged"], summary["partial"], summary["disengaged"]]
     colours = ["#2ecc71", "#f39c12", "#e74c3c"]
 
@@ -153,7 +268,7 @@ def _pie_chart_engagement(summary: dict) -> None:
         textinfo="label+percent+value",
     ))
     fig.update_layout(
-        title="Engagement Distribution",
+        title="Engagement Share",
         height=320,
         margin=dict(t=50, b=10),
         showlegend=True,
@@ -232,6 +347,15 @@ def _line_chart_progression(teacher_id: str, topic: str) -> None:
         margin=dict(t=50, b=30),
     )
     st.plotly_chart(fig, use_container_width=True)
+    
+    # Engagement Trend Analysis
+    if len(means) >= 2:
+        if means[-1] > means[0]:
+            st.success("📈 **Trend:** Engagement improved over time")
+        elif means[-1] < means[0]:
+            st.warning("📉 **Trend:** Engagement decreased over time")
+        else:
+            st.info("📊 **Trend:** Engagement stable over time")
 
 
 def _gap_alerts(session_code: str) -> None:
@@ -482,8 +606,11 @@ def show_live() -> None:
     m1.metric("Submitted",      summary["total"])
     m2.metric("Engaged",        summary["engaged"])
     m3.metric("Partial",        summary["partial"])
-    m4.metric("Disengaged",     summary["disengaged"])
-    m5.metric("Class Mean",     f"{summary['mean_score']:.1f}%")
+    m4.metric("Needs Attention", summary["disengaged"])
+    
+    health = round((summary["engaged"] / summary["total"]) * 100) if summary["total"] else 0
+    m5.metric("Class Health", f"{health}%")
+    m6.metric("Class Mean",     f"{summary['mean_score']:.1f}%")
     
     subs = svc.get_submissions(session_code)
     topic = session["topic"]
@@ -494,7 +621,19 @@ def show_live() -> None:
         plag_mean = sum(s.get("plagiarism_rate", 0) for s in subs) / len(subs)
     m7.metric("Mean Plagiarism", f"{plag_mean:.1f}%", delta=f"{plag_mean:.1f}%", delta_color="inverse")
     
-    m6.metric("Std Dev",        f"±{summary['std_score']}%")
+    st.divider()
+
+    # ── Teaching Recommendation System ────────────────────────────────────────
+    st.subheader("🎯 Teaching Recommendation System")
+    if summary["total"] > 0:
+        if (summary["disengaged"] / summary["total"]) >= 0.3:
+            st.warning("👉 **Recommendation:** Re-explain concept. A high percentage of students need attention.")
+        elif any("confus" in (s.get("reason", "")).lower() for s in subs):
+            st.warning("👉 **Recommendation:** Use real-life examples and simplify. High confusion detected.")
+        else:
+            st.success("👉 **Recommendation:** Provide additional examples and practice. Class is generally engaged.")
+    else:
+        st.info("Waiting for submissions to generate recommendation...")
 
     st.divider()
 
@@ -505,7 +644,7 @@ def show_live() -> None:
     # ── Row 1: Bar chart (left) + Pie chart (right) ───────────────────────────
     col_bar, col_pie = st.columns([3, 2])
     with col_bar:
-        _bar_chart_understanding(subs, session["threshold"])
+        _bar_chart_engagement(summary)
     with col_pie:
         _pie_chart_engagement(summary)
 
@@ -521,6 +660,14 @@ def show_live() -> None:
 
     # ── Row 4: Plagiarism & Warnings ──────────────────────────────────────────
     _plagiarism_alerts(subs)
+    
+    # ── Students Needing Attention ────────────────────────────────────────────
+    weak_students = [s["student_name"] for s in subs if s.get("status") == "Needs Attention" or "Risk:" in (s.get("reason", ""))]
+    if weak_students:
+        st.markdown('<div class="gap-alert" style="margin-top: 10px;">📉 Students Needing Attention</div>', unsafe_allow_html=True)
+        st.error(f"**{len(weak_students)} students require attention:** {', '.join(weak_students)}")
+        st.info("💡 **Scaffolding Suggestion:** Ask the student to explain step-by-step.")
+
     st.divider()
 
     # ── Row 5: Concept gap alerts ─────────────────────────────────────────────

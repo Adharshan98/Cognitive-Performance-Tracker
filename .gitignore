@@ -1,4 +1,5 @@
 venv/
+.venv/
 __pycache__/
 *.pkl
 .env
@@ -7,3 +8,8 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.eslintcache

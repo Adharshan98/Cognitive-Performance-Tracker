@@ -26,117 +26,188 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
 
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+html, body, [class*="css"], .stApp { 
+    font-family: 'Outfit', sans-serif !important; 
+    background: #03030b;
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(37, 117, 252, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(106, 17, 203, 0.15) 0%, transparent 40%);
+    background-attachment: fixed;
+    color: #e2e8f0;
+}
+
+/* Hide Streamlit Junk */
+header {visibility: hidden;}
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
 
 /* Score badge */
 .score-badge {
     text-align: center;
-    padding: 2rem 1rem;
-    border-radius: 16px;
-    margin-bottom: 1.2rem;
-    font-size: 1rem;
+    padding: 3rem 1rem;
+    border-radius: 24px;
+    margin-bottom: 2rem;
+    font-size: 1.2rem;
     font-weight: 600;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    transform: perspective(1000px) rotateX(2deg);
+    transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.score-badge:hover {
+    transform: perspective(1000px) rotateX(0deg) translateY(-5px);
 }
 .score-badge .big-num {
-    font-size: 3.5rem;
+    font-size: 5rem;
     font-weight: 900;
     display: block;
-    line-height: 1.1;
+    line-height: 1;
+    background: -webkit-linear-gradient(-45deg, #fff, #a0aec0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(255,255,255,0.2);
 }
 .score-badge .tag {
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     font-weight: 700;
     display: block;
-    margin-top: 0.3rem;
-    opacity: 0.92;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
 }
 
-/* Status colours — explicit dark text so visible in dark AND light mode */
-.engaged-card    { background: linear-gradient(135deg,#1a7a4a,#27ae60); color:#ffffff; border:2px solid #2ecc71; }
-.partial-card    { background: linear-gradient(135deg,#c17f10,#e67e22); color:#ffffff; border:2px solid #f39c12; }
-.disengaged-card { background: linear-gradient(135deg,#922b21,#e74c3c); color:#ffffff; border:2px solid #c0392b; }
+.engaged-card    { background: linear-gradient(135deg, rgba(46,204,113,0.1), rgba(39,174,96,0.25)); border: 1px solid rgba(46,204,113,0.4); color: #fff;}
+.partial-card    { background: linear-gradient(135deg, rgba(243,156,18,0.1), rgba(230,126,34,0.25)); border: 1px solid rgba(243,156,18,0.4); color: #fff;}
+.disengaged-card { background: linear-gradient(135deg, rgba(231,76,60,0.1), rgba(192,57,43,0.25)); border: 1px solid rgba(231,76,60,0.4); color: #fff;}
 
 /* Metric strip */
 .metric-strip {
     display: flex;
-    gap: 12px;
-    margin: 1rem 0;
+    gap: 16px;
+    margin: 2rem 0;
 }
 .metric-box {
     flex: 1;
-    background: #1e2a3a;
-    border-radius: 12px;
-    padding: 1rem 0.5rem;
+    background: rgba(16, 20, 32, 0.6);
+    border-radius: 16px;
+    padding: 1.5rem 0.5rem;
     text-align: center;
-    border: 1px solid #2e4057;
+    border: 1px solid rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+}
+.metric-box:hover {
+    transform: translateY(-3px);
+    background: rgba(26, 30, 42, 0.8);
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
 }
 .metric-box .m-label {
-    font-size: 0.75rem;
-    color: #8faacc;
+    font-size: 0.8rem;
+    color: #94a3b8;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 1px;
 }
 .metric-box .m-value {
-    font-size: 1.6rem;
+    font-size: 2rem;
     font-weight: 800;
     color: #ffffff;
-    margin-top: 4px;
+    margin-top: 8px;
 }
-.metric-box .m-value.up   { color: #2ecc71; }
-.metric-box .m-value.down { color: #e74c3c; }
-.metric-box .m-value.neu  { color: #f39c12; }
+.metric-box .m-value.up   { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.4); }
+.metric-box .m-value.down { color: #f87171; text-shadow: 0 0 10px rgba(248,113,113,0.4); }
+.metric-box .m-value.neu  { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.4); }
 
 /* Weak chips */
-.chips-wrap { margin: 0.6rem 0; }
+.chips-wrap { margin: 1rem 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .weak-chip {
-    display: inline-block;
-    background: #2c1e0f;
-    border: 1.5px solid #e67e22;
-    color: #f0a756;
-    border-radius: 20px;
-    padding: 4px 14px;
-    margin: 4px 4px;
-    font-size: 0.82rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 0.9rem;
     font-weight: 600;
+    backdrop-filter: blur(5px);
+    animation: float 3s ease-in-out infinite alternate;
 }
 
 /* Tip box */
 .tip-box {
-    background: #0d2137;
-    border-left: 4px solid #3498db;
-    border-radius: 0 10px 10px 0;
-    padding: 1rem 1.2rem;
-    color: #c9e4fa !important;
-    font-size: 0.95rem;
+    background: linear-gradient(90deg, rgba(14,165,233,0.1), transparent);
+    border-left: 4px solid #0ea5e9;
+    border-radius: 0 16px 16px 0;
+    padding: 1.5rem;
+    color: #e0f2fe !important;
+    font-size: 1.05rem;
     line-height: 1.6;
 }
-.tip-box b, .tip-box strong { color: #7ec8f7 !important; }
+.tip-box b, .tip-box strong { color: #38bdf8 !important; }
 
 /* Section headers */
 .section-title {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 2px;
     text-transform: uppercase;
-    color: #8faacc;
-    margin: 1.4rem 0 0.5rem 0;
+    color: #64748b;
+    margin: 2rem 0 1rem 0;
 }
 
 /* Reasoning row */
 .reason-row {
-    background: #131f2e;
-    border-left: 3px solid #3d5a80;
-    border-radius: 0 8px 8px 0;
-    padding: 0.5rem 1rem;
-    margin: 4px 0;
-    color: #b0c8e8;
-    font-size: 0.88rem;
+    background: rgba(30,34,53,0.4);
+    border-left: 3px solid #6366f1;
+    border-radius: 0 12px 12px 0;
+    padding: 0.8rem 1.2rem;
+    margin: 8px 0;
+    color: #c7d2fe;
+    font-size: 0.95rem;
 }
 
-hr.styled { border: none; border-top: 1px solid #1e2e40; margin: 1.2rem 0; }
+hr.styled { border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 2rem 0; }
+
+/* Button Override */
+div.stButton > button {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+    color: white !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 12px;
+    padding: 0.8rem 2rem;
+    font-size: 1.1rem;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+div.stButton > button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+}
+
+/* Inputs */
+input, textarea {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    padding: 1rem !important;
+    transition: all 0.3s ease !important;
+}
+input:focus, textarea:focus {
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 20px rgba(14, 165, 233, 0.2) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+@keyframes float {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-3px); }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -229,10 +300,10 @@ def _improvement_tip(status: str, missing: list[str], score: float, reason: str)
         return "Excellent understanding demonstrated. Consider exploring advanced applications of this concept and connecting it to related topics."
     if missing:
         sample = " | ".join(f"<b>{m}</b>" for m in missing[:3])
-        return f"To strengthen your score, focus on these specific concept areas: {sample}. Try to explain each in your own words before the next session."
+        return f"Use more keywords! To strengthen your score, focus on these specific concept areas: {sample}. Try to explain each in your own words before the next session."
     if status == "Partially Engaged":
-        return "Good start — your response captured some key ideas. Be more specific and include core terminology to push into the Engaged zone."
-    return "This topic needs more attention. Re-read the material, write one clear sentence explaining the core concept, and use technical vocabulary in your next response."
+        return "Explain more clearly! Good start — your response captured some key ideas. Be more specific and include core terminology to push into the Engaged zone."
+    return "Explain more clearly! This topic needs more attention. Re-read the material, write one clear sentence explaining the core concept, and use technical vocabulary in your next response."
 
 
 # ── View: Entry ───────────────────────────────────────────────────────────────
@@ -384,9 +455,10 @@ def show_confirmation() -> None:
 
     st.markdown('<hr class="styled">', unsafe_allow_html=True)
 
-    # ── Scoring reasoning ─────────────────────────────────────────────────────
+    # ── Explainable AI ────────────────────────────────────────────────────────
     if result["reason"]:
-        with st.expander("📄 Scoring Signals", expanded=False):
+        with st.expander("🤖 Explainable AI: Why you got this score", expanded=True):
+            st.markdown(f'<div class="reason-row"><b>Why student got score:</b></div>', unsafe_allow_html=True)
             for r in result["reason"].split(", "):
                 if r.strip():
                     st.markdown(f'<div class="reason-row">• {r.strip()}</div>',
